@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ujjwal — Full-Stack Mobile Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0a0e0f;
+    --bg-alt:#0d1315;
+    --surface:#131a1d;
+    --surface-2:#161f22;
+    --border:#22302f;
+    --border-soft:#1a2426;
+    --text:#dbe4e3;
+    --text-dim:#7c908d;
+    --text-faint:#4c5c5a;
+    --cyan:#5eead4;
+    --amber:#f4b860;
+    --purple:#b9a2fb;
+    --mint:#8fe3b0;
+    --danger:#f2836b;
+    --mono:'JetBrains Mono', monospace;
+    --sans:'Inter', sans-serif;
+  }
+
+  body, header, .terminal, .layer, .file, .contact-box, .flag, .chip, .stat, .ptab, .btn{
+    transition:background .35s ease, border-color .35s ease, color .35s ease, box-shadow .35s ease;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    overflow-x:hidden;
+    padding-bottom:34px; /* status bar */
+  }
+
+  ::selection{ background:var(--cyan); color:#04211c; }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+
+  /* -------- matrix binary rain -------- */
+  #matrixCanvas{
+    position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:0;
+    pointer-events:none; opacity:0.22;
+  }
+
+  /* -------- background animated threads -------- */
+  .threads-wrap{
+    position:absolute; top:0; left:0; width:100%; z-index:0;
+    pointer-events:none; overflow:hidden;
+  }
+  #threadsSvg{ width:100%; height:100%; display:block; }
+  .thread{ fill:none; stroke-width:1.6; opacity:0.5; }
+  .thread-1{ stroke:var(--cyan); animation:threadPulse 6s ease-in-out infinite; }
+  .thread-2{ stroke:var(--amber); animation:threadPulse 7.5s ease-in-out infinite 1s; }
+  .thread-3{ stroke:var(--purple); animation:threadPulse 5.2s ease-in-out infinite 2s; }
+  .web-strand{ fill:none; stroke:var(--text-faint); stroke-width:0.9; opacity:0; animation:strandIn 1.4s ease forwards, strandPulse 8s ease-in-out infinite; }
+  .web-node{ opacity:0; animation:strandIn 1s ease forwards; }
+  @keyframes threadPulse{ 0%,100%{ opacity:0.28; } 50%{ opacity:0.6; } }
+  @keyframes strandIn{ from{ opacity:0; } to{ opacity:0.22; } }
+  @keyframes strandPulse{ 0%,100%{ opacity:0.14; } 50%{ opacity:0.32; } }
+  @media (prefers-reduced-motion: reduce){
+    #threadsSvg{ animation:none !important; }
+  }
+  #threadsSvg{ animation:webSway 14s ease-in-out infinite; transform-origin:50% 0%; }
+  @keyframes webSway{ 0%,100%{ transform:rotate(0deg); } 50%{ transform:rotate(0.25deg); } }
+
+  /* -------- scanline / grain overlay -------- */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:60;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.025) 1px, transparent 0);
+    background-size: 3px 3px;
+    mix-blend-mode:overlay;
+    opacity:0.5;
+  }
+
+  /* -------- boot overlay -------- */
+  #boot{
+    position:fixed; inset:0; z-index:100; background:var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); color:var(--cyan); font-size:14px;
+    transition:opacity .6s ease, visibility .6s ease;
+  }
+  #boot.hidden{ opacity:0; visibility:hidden; }
+  #boot .box{ width:min(560px, 90vw); }
+  #boot .line{ opacity:0; white-space:pre-wrap; margin-bottom:6px; color:var(--text-dim); }
+  #boot .line b{ color:var(--cyan); font-weight:600; }
+  #boot .cursor{ display:inline-block; width:8px; height:14px; background:var(--cyan); animation:blink 1s steps(1) infinite; vertical-align:-2px; }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* -------- nav -------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    backdrop-filter:blur(10px);
+    background:rgba(10,14,15,0.72);
+    border-bottom:1px solid var(--border-soft);
+  }
+  nav{
+    max-width:1180px; margin:0 auto; padding:16px 32px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo{
+    font-family:var(--mono); font-weight:700; font-size:15px; letter-spacing:0.02em;
+    color:var(--text); display:flex; align-items:center; gap:8px;
+  }
+  .logo .dot{ width:8px; height:8px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px var(--cyan); }
+  .navlinks{ display:flex; gap:28px; font-family:var(--mono); font-size:13px; color:var(--text-dim); }
+  .navlinks a{ position:relative; transition:color .2s ease; }
+  .navlinks a:hover{ color:var(--cyan); }
+  .navlinks a::before{ content:'./'; color:var(--text-faint); }
+  .navlinks a::after{
+    content:''; position:absolute; left:0; bottom:-4px; width:0; height:1px; background:var(--cyan);
+    transition:width .25s ease;
+  }
+  .navlinks a:hover::after{ width:100%; }
+  @media (max-width:720px){ .navlinks{ display:none; } }
+
+  /* -------- hero -------- */
+  .hero{
+    min-height:100vh; display:grid; grid-template-columns:1.05fr 0.95fr;
+    align-items:center; gap:24px; padding:120px 32px 60px; max-width:1180px; margin:0 auto;
+    position:relative;
+  }
+  @media (max-width:940px){ .hero{ grid-template-columns:1fr; padding-top:110px; } }
+
+  .terminal{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,0.7);
+    overflow:hidden;
+  }
+  .terminal .bar{
+    display:flex; align-items:center; gap:8px; padding:10px 14px;
+    background:var(--surface-2); border-bottom:1px solid var(--border);
+  }
+  .terminal .bar span{ width:10px; height:10px; border-radius:50%; }
+  .terminal .bar span:nth-child(1){ background:#f2716b; }
+  .terminal .bar span:nth-child(2){ background:#f4b860; }
+  .terminal .bar span:nth-child(3){ background:#8fe3b0; }
+  .terminal .bar .path{ margin-left:10px; font-family:var(--mono); font-size:11.5px; color:var(--text-faint); }
+  .terminal .body{ padding:22px 20px 26px; font-family:var(--mono); font-size:14px; min-height:230px; }
+  .terminal .row{ margin-bottom:10px; color:var(--text-dim); }
+  .terminal .row .prompt{ color:var(--mint); margin-right:8px; }
+  .terminal .row .out{ color:var(--text); }
+  .terminal .row .hl{ color:var(--cyan); }
+  .terminal .row .hl2{ color:var(--amber); }
+  .terminal .typecursor{ display:inline-block; width:8px; height:14px; background:var(--cyan); vertical-align:-2px; animation:blink 1s steps(1) infinite; }
+
+  h1.title{
+    font-family:var(--mono); font-weight:800; font-size:clamp(28px,4.4vw,44px);
+    line-height:1.15; margin:22px 0 14px; letter-spacing:-0.01em;
+  }
+  h1.title .grad{ background:linear-gradient(90deg,var(--cyan),var(--mint) 60%,var(--amber)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .subtitle{ color:var(--text-dim); font-size:16px; max-width:480px; margin-bottom:26px; }
+
+  .cta-row{ display:flex; gap:14px; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--mono); font-size:13px; padding:12px 20px; border-radius:7px;
+    border:1px solid var(--border); transition:all .2s ease; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn.primary{ background:var(--cyan); color:#04211c; border-color:var(--cyan); font-weight:700; }
+  .btn.primary:hover{ box-shadow:0 0 24px rgba(94,234,212,0.35); transform:translateY(-1px); }
+  .btn.ghost{ color:var(--text); }
+  .btn.ghost:hover{ border-color:var(--cyan); color:var(--cyan); }
+
+  .nav-right{ display:flex; align-items:center; gap:12px; }
+
+  .hero-visual{ position:relative; height:460px; }
+  #stack-canvas{ position:absolute; inset:0; width:100%; height:100%; cursor:grab; }
+  #stack-canvas:active{ cursor:grabbing; }
+  .layer-tags{ position:absolute; inset:0; pointer-events:none; font-family:var(--mono); font-size:11px; }
+  .layer-tags span{ position:absolute; padding:3px 8px; border:1px solid var(--border); border-radius:4px; background:rgba(19,26,29,0.6); backdrop-filter:blur(4px); }
+  .lt1{ top:8%; right:6%; color:var(--cyan); }
+  .lt2{ top:36%; left:2%; color:var(--amber); }
+  .lt3{ top:62%; right:10%; color:var(--purple); }
+  .lt4{ bottom:6%; left:8%; color:var(--mint); }
+  @media (max-width:940px){ .hero-visual{ height:320px; } }
+
+  /* -------- generic section styles -------- */
+  section{ padding:100px 0; position:relative; }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; color:var(--text-faint); letter-spacing:0.14em;
+    text-transform:uppercase; margin-bottom:10px;
+  }
+  .eyebrow::before{ content:'// '; color:var(--cyan); }
+  h2.section-title{
+    font-family:var(--mono); font-weight:700; font-size:clamp(24px,3vw,32px); margin-bottom:44px;
+  }
+
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.in-view{ opacity:1; transform:translateY(0); }
+
+  /* -------- about -------- */
+  .about-grid{ display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:start; }
+  @media (max-width:820px){ .about-grid{ grid-template-columns:1fr; } }
+  .about-grid p{ color:var(--text-dim); margin-bottom:16px; font-size:15.5px; }
+  .about-grid strong{ color:var(--text); font-weight:600; }
+  .stat-block{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .stat{ background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
+  .stat .num{ font-family:var(--mono); font-size:26px; font-weight:700; color:var(--cyan); }
+  .stat .lbl{ font-size:12.5px; color:var(--text-dim); margin-top:4px; }
+
+  /* -------- stack / skills -------- */
+  .layers{ display:flex; flex-direction:column; gap:2px; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .layer{
+    display:grid; grid-template-columns:220px 1fr; gap:24px; padding:22px 26px;
+    background:var(--surface); border-bottom:1px solid var(--border-soft);
+    transition:background .2s ease;
+  }
+  .layer:last-child{ border-bottom:none; }
+  .layer:hover{ background:var(--surface-2); }
+  @media (max-width:720px){ .layer{ grid-template-columns:1fr; gap:10px; } }
+  .layer .name{ font-family:var(--mono); font-weight:700; font-size:14px; display:flex; align-items:center; gap:10px; }
+  .layer .name .bar{ width:3px; height:16px; border-radius:2px; }
+  .layer.l1 .name .bar{ background:var(--cyan); }
+  .layer.l2 .name .bar{ background:var(--amber); }
+  .layer.l3 .name .bar{ background:var(--mint); }
+  .layer.l4 .name .bar{ background:var(--purple); }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    font-family:var(--mono); font-size:12px; color:var(--text-dim); padding:5px 10px;
+    border:1px solid var(--border); border-radius:5px; background:var(--bg-alt);
+  }
+
+  /* -------- projects -------- */
+  .filelist{ border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .file{ border-bottom:1px solid var(--border-soft); background:var(--surface); }
+  .file:last-child{ border-bottom:none; }
+  .file summary{
+    list-style:none; cursor:pointer; padding:20px 24px; display:flex; align-items:center;
+    justify-content:space-between; gap:16px; font-family:var(--mono);
+  }
+  .file summary::-webkit-details-marker{ display:none; }
+  .file summary .fname{ display:flex; align-items:center; gap:12px; font-size:14.5px; font-weight:600; color:var(--text); }
+  .file summary .perm{ color:var(--text-faint); font-size:12px; }
+  .file summary .arrow{ color:var(--text-faint); transition:transform .25s ease; }
+  .file[open] summary .arrow{ transform:rotate(90deg); color:var(--cyan); }
+  .file .content{ padding:0 24px 24px 24px; color:var(--text-dim); font-size:14.5px; }
+  .file .content p{ margin-bottom:14px; }
+  .file .tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+
+  /* -------- work / project runner -------- */
+  .work-sub{ color:var(--text-dim); margin:-24px 0 32px; max-width:560px; font-size:15px; }
+  .project-tabs{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+  .ptab{
+    font-family:var(--mono); font-size:13px; padding:10px 14px; border:1px solid var(--border);
+    border-radius:7px; background:var(--surface); color:var(--text-dim);
+    display:flex; align-items:center; gap:10px; cursor:pointer; transition:all .2s ease;
+  }
+  .ptab:hover{ border-color:var(--cyan); color:var(--text); }
+  .ptab.active{ border-color:var(--cyan); color:var(--text); background:var(--surface-2); box-shadow:0 0 0 1px var(--cyan) inset; }
+  .ptab-lang{ font-size:10px; padding:3px 7px; border-radius:4px; font-weight:700; letter-spacing:0.02em; }
+  .ptab-lang.kotlin{ background:rgba(185,162,251,0.15); color:var(--purple); }
+  .ptab-lang.rn{ background:rgba(94,234,212,0.15); color:var(--cyan); }
+  .ptab-lang.ws{ background:rgba(244,184,96,0.15); color:var(--amber); }
+  .ptab-lang.react{ background:rgba(143,227,176,0.15); color:var(--mint); }
+
+  .run-terminal .body{ min-height:300px; }
+  .run-line{ margin-bottom:9px; opacity:0; transform:translateY(4px); animation:lineIn .35s ease forwards; font-size:13.5px; }
+  @keyframes lineIn{ to{ opacity:1; transform:translateY(0); } }
+  .run-line .prompt{ color:var(--mint); margin-right:6px; }
+  .run-line.log{ color:var(--text-dim); }
+  .run-line.check{ color:var(--mint); }
+  .run-line.check .featname{ color:var(--text); font-weight:600; }
+  .run-line.status{
+    color:var(--cyan); font-weight:700; margin-top:16px; padding-top:14px;
+    border-top:1px dashed var(--border-soft);
+  }
+  .run-meta{ display:flex; flex-wrap:wrap; gap:10px; padding:0 20px 22px; }
+  .run-meta .mchip{
+    font-family:var(--mono); font-size:11.5px; padding:5px 10px; border:1px solid var(--border);
+    border-radius:5px; color:var(--text-dim); background:var(--bg-alt); opacity:0; animation:lineIn .35s ease forwards;
+  }
+
+  /* -------- contact -------- */
+  .contact-box{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:40px;
+    display:flex; flex-direction:column; gap:18px;
+  }
+  .contact-box .prompt-line{ font-family:var(--mono); font-size:15px; color:var(--text-dim); }
+  .contact-box .prompt-line .p{ color:var(--mint); }
+  .contact-flags{ display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
+  .flag{
+    font-family:var(--mono); font-size:13px; padding:10px 16px; border:1px solid var(--border);
+    border-radius:7px; color:var(--text); display:flex; gap:8px; align-items:center; transition:all .2s ease;
+  }
+  .flag span{ color:var(--cyan); }
+  .flag:hover{ border-color:var(--cyan); background:rgba(94,234,212,0.06); transform:translateY(-1px); }
+
+  footer.foot{ padding:50px 0 20px; text-align:center; color:var(--text-faint); font-family:var(--mono); font-size:12px; }
+
+  /* -------- status bar -------- */
+  .statusbar{
+    position:fixed; bottom:0; left:0; right:0; height:28px; z-index:55;
+    background:var(--cyan); color:#04211c; font-family:var(--mono); font-size:11.5px; font-weight:600;
+    display:flex; align-items:center; justify-content:space-between; padding:0 16px;
+  }
+  .statusbar .seg{ display:flex; align-items:center; gap:18px; }
+  @media (max-width:600px){ .statusbar .hide-sm{ display:none; } }
+</style>
+</head>
+<body>
+
+<canvas id="matrixCanvas" aria-hidden="true"></canvas>
+
+<div class="threads-wrap" aria-hidden="true">
+  <svg id="threadsSvg" preserveAspectRatio="none"></svg>
+</div>
+
+<div class="grain"></div>
+
+<div id="boot">
+  <div class="box">
+    <div class="line" style="animation-delay:.1s">$ ssh ujjwal@portfolio<span class="cursor"></span></div>
+    <div class="line" style="animation-delay:.9s">Connecting<b>...</b></div>
+    <div class="line" style="animation-delay:1.6s">Authenticated. Loading environment <b>[ React Native · Kotlin · Node.js ]</b></div>
+    <div class="line" style="animation-delay:2.3s">Mounting portfolio.tsx <b>100%</b></div>
+  </div>
+</div>
+
+<header>
+  <nav>
+    <div class="logo"><span class="dot"></span>ujjwal.dev</div>
+    <div class="navlinks">
+      <a href="#about">about</a>
+      <a href="#stack">stack</a>
+      <a href="#work">work</a>
+      <a href="#contact">contact</a>
+    </div>
+    <div class="nav-right">
+      <a href="#contact" class="btn ghost" style="padding:9px 16px;">say hi</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="terminal">
+        <div class="bar">
+          <span></span><span></span><span></span>
+          <div class="path">~/ujjwal/about.sh</div>
+        </div>
+        <div class="body" id="typebody"></div>
+      </div>
+
+      <h1 class="title">Building the full stack<br><span class="grad">from screen to server.</span></h1>
+      <p class="subtitle">I design and ship production mobile products end to end — React Native interfaces, native Kotlin bridges, and the Node.js backends that power them.</p>
+
+      <div class="cta-row">
+        <a href="#work" class="btn primary">View the work →</a>
+        <a href="#contact" class="btn ghost">Get in touch</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <canvas id="stack-canvas"></canvas>
+      <div class="layer-tags">
+        <span class="lt1">React Native UI</span>
+        <span class="lt2">Kotlin Native Bridge</span>
+        <span class="lt3">Node.js / Express API</span>
+        <span class="lt4">Firebase · Data</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="eyebrow">01 — about</div>
+      <h2 class="section-title reveal">Same engineer, four layers deep</h2>
+      <div class="about-grid">
+        <div class="reveal">
+          <p>I'm <strong>Ujjwal</strong>, a full-stack mobile engineer who's comfortable moving from a scroll animation in React Native down to the Kotlin service keeping it alive in the background, down again to the Express route that feeds it data.</p>
+          <p>Most of my recent work lives inside a connected product ecosystem — a hiring platform and an HR/attendance system that share infrastructure, users, and a lot of hard-won lessons about what breaks in production.</p>
+          <p>I care about <strong>shipping things that actually work on a real device</strong>: correct background services, resilient network states, builds that pass Play Store review the first time, and UI that doesn't feel like a demo.</p>
+        </div>
+        <div class="stat-block reveal">
+          <div class="stat"><div class="num">4</div><div class="lbl">layers of the stack, one engineer</div></div>
+          <div class="stat"><div class="num">70+</div><div class="lbl">cities handled in location-aware job search</div></div>
+          <div class="stat"><div class="num">RN</div><div class="lbl">+ Kotlin native modules</div></div>
+          <div class="stat"><div class="num">24/7</div><div class="lbl">background services, done right</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="wrap">
+      <div class="eyebrow">02 — stack</div>
+      <h2 class="section-title reveal">cat skills.json</h2>
+      <div class="layers reveal">
+        <div class="layer l1">
+          <div class="name"><span class="bar"></span>Mobile</div>
+          <div class="chips">
+            <span class="chip">React Native</span>
+            <span class="chip">Android</span>
+            <span class="chip">Kotlin Native Modules</span>
+            <span class="chip">Push Notifications (FCM)</span>
+            <span class="chip">Animations</span>
+          </div>
+        </div>
+        <div class="layer l2">
+          <div class="name"><span class="bar"></span>Backend</div>
+          <div class="chips">
+            <span class="chip">Node.js</span>
+            <span class="chip">Express</span>
+            <span class="chip">REST APIs</span>
+            <span class="chip">Session-based Pagination</span>
+            <span class="chip">Web Scraping / Integrations</span>
+          </div>
+        </div>
+        <div class="layer l3">
+          <div class="name"><span class="bar"></span>Infra & Data</div>
+          <div class="chips">
+            <span class="chip">Firebase</span>
+            <span class="chip">AsyncStorage</span>
+            <span class="chip">Razorpay</span>
+            <span class="chip">Google Play Compliance</span>
+            <span class="chip">Gradle / AGP</span>
+          </div>
+        </div>
+        <div class="layer l4">
+          <div class="name"><span class="bar"></span>Craft</div>
+          <div class="chips">
+            <span class="chip">Design Systems</span>
+            <span class="chip">Scroll Animations</span>
+            <span class="chip">Design-minded Engineering</span>
+            <span class="chip">Performance Tuning</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <div class="eyebrow">03 — work</div>
+      <h2 class="section-title reveal">$ run ./projects --live</h2>
+      <p class="work-sub reveal">Real products, in production, on real devices. Pick one and watch it boot.</p>
+
+      <div class="project-tabs reveal" id="projectTabs">
+        <button class="ptab active" data-project="attendance">
+          <span class="ptab-lang kotlin">Kotlin</span> WhiteForce Attendance
+        </button>
+        <button class="ptab" data-project="jobs">
+          <span class="ptab-lang rn">React Native</span> WhiteForce Jobs
+        </button>
+        <button class="ptab" data-project="astro">
+          <span class="ptab-lang ws">WebSocket</span> AstroBuddy
+        </button>
+        <button class="ptab" data-project="resume">
+          <span class="ptab-lang react">React</span> Happiest Resume
+        </button>
+      </div>
+
+      <div class="terminal run-terminal reveal">
+        <div class="bar">
+          <span></span><span></span><span></span>
+          <div class="path" id="runPath">~/whiteforce/attendance-app</div>
+        </div>
+        <div class="body" id="runBody"></div>
+        <div class="run-meta" id="runMeta"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="eyebrow">04 — contact</div>
+      <h2 class="section-title reveal">./connect --with=ujjwal</h2>
+      <div class="contact-box reveal">
+        <div class="prompt-line"><span class="p">$</span> echo "let's build something" | mail ujjwal</div>
+        <div class="contact-flags">
+          <a class="flag" href="mailto:ujjwalshukla290@gmail.com"><span>--email</span> ujjwalshukla290@gmail.com</a>
+          <a class="flag" href="https://www.linkedin.com/in/ujjwal-shukla-660921360/" target="_blank" rel="noopener"><span>--linkedin</span> /in/ujjwal-shukla-660921360/</a>
+        </div>
+      </div>
+    </div>  
+  </section>
+
+  <footer class="foot">© 2026 Ujjwal Shukla</footer>
+</main>
+
+<div class="statusbar">
+  <div class="seg">
+    <span>⎇ main</span>
+    <span class="hide-sm">✓ 0 problems</span>
+  </div>
+  <div class="seg">
+    <span class="hide-sm">UTF-8</span>
+    <span class="hide-sm">LF</span>
+    <span>Spaces: 2</span>
+    <span id="clock">00:00:00</span>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------------- boot sequence ---------------- */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('boot').classList.add('hidden');
+  }, 2900);
+});
+
+/* ---------------- status bar clock ---------------- */
+function tickClock(){
+  const el = document.getElementById('clock');
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  el.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+/* ---------------- matrix binary rain ---------------- */
+const MatrixRain = (function initMatrixRain(){
+  const canvas = document.getElementById('matrixCanvas');
+  const ctx = canvas.getContext('2d');
+  const fontSize = 15;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cols = 0, drops = [], w = 0, h = 0;
+  const glyphs = '01';
+
+  const themeColors = {
+    dark:  { bgFade:'rgba(10,14,15,0.10)',   head:'#dbe4e3', body:'#5eead4', faint:'#8fe3b0', bgHex:'#0a0e0f' },
+    light: { bgFade:'rgba(244,247,246,0.16)', head:'#132422', body:'#0d8f78', faint:'#1c9a5f', bgHex:'#f4f7f6' },
+  };
+  let currentTheme = 'dark';
+
+  function hexToRgb(hex){
+    const v = hex.replace('#', '');
+    const n = parseInt(v, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function setup(){
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = w; canvas.height = h;
+    cols = Math.ceil(w / fontSize);
+    drops = new Array(cols).fill(0).map(() => Math.floor(Math.random() * -40));
+    ctx.font = fontSize + 'px "JetBrains Mono", monospace';
+  }
+  setup();
+
+  function drawFrame(){
+    const c = themeColors[currentTheme];
+    ctx.fillStyle = c.bgFade;
+    ctx.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < cols; i++){
+      const char = glyphs[Math.random() > 0.5 ? 1 : 0];
+      const x = i * fontSize;
+      const y = drops[i] * fontSize;
+
+      if (y >= 0 && y < h){
+        ctx.fillStyle = Math.random() > 0.93 ? c.head : (Math.random() > 0.5 ? c.body : c.faint);
+        ctx.fillText(char, x, y);
+      }
+
+      if (y > h && Math.random() > 0.975){
+        drops[i] = Math.floor(Math.random() * -20);
+      }
+      drops[i]++;
+    }
+  }
+
+  function drawStaticFrame(){
+    const c = themeColors[currentTheme];
+    ctx.fillStyle = c.bgHex;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < cols; i++){
+      for (let y = 0; y < h; y += fontSize * 3){
+        ctx.fillStyle = Math.random() > 0.5 ? c.body : c.faint;
+        ctx.globalAlpha = 0.5;
+        ctx.fillText(glyphs[Math.random() > 0.5 ? 1 : 0], i * fontSize, y);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  if (reducedMotion){
+    drawStaticFrame();
+  } else {
+    setInterval(drawFrame, 55);
+  }
+
+  let resizeTimer2;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer2);
+    resizeTimer2 = setTimeout(() => {
+      setup();
+      if (reducedMotion) drawStaticFrame();
+    }, 200);
+  });
+
+  return {
+    setTheme(theme){
+      currentTheme = theme === 'light' ? 'light' : 'dark';
+      if (reducedMotion) drawStaticFrame();
+    },
+  };
+})();
+
+/* ---------------- background threads ---------------- */
+const reduced0 = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function initThreads(){
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('threadsSvg');
+  const wrap = document.querySelector('.threads-wrap');
+  const VBW = 1000;
+  let mainPaths = [];
+
+  const configs = [
+    { cls: 'thread-1', baseX: 150, amp: 55, freq: 4.4, phase: 0.3, amp2: 18, freq2: 11, phase2: 1.1, speed: 1.00 },
+    { cls: 'thread-2', baseX: 500, amp: 85, freq: 3.3, phase: 2.1, amp2: 26, freq2: 8,  phase2: 3.4, speed: 1.18 },
+    { cls: 'thread-3', baseX: 830, amp: 45, freq: 5.1, phase: 4.4, amp2: 16, freq2: 12, phase2: 0.6, speed: 0.82 },
+  ];
+
+  function pointOnThread(cfg, y, height){
+    return cfg.baseX
+      + Math.sin((y / height) * Math.PI * cfg.freq + cfg.phase) * cfg.amp
+      + Math.sin((y / height) * Math.PI * cfg.freq2 + cfg.phase2) * cfg.amp2;
+  }
+
+  function buildPathD(cfg, height){
+    const step = 22;
+    let d = 'M ' + cfg.baseX.toFixed(1) + ' 0';
+    for (let y = step; y <= height; y += step){
+      const x = pointOnThread(cfg, y, height);
+      d += ' L ' + x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    return d;
+  }
+
+  function addNode(x, y, color, delayMs){
+    const c = document.createElementNS(svgNS, 'circle');
+    c.setAttribute('cx', x.toFixed(1));
+    c.setAttribute('cy', y.toFixed(1));
+    c.setAttribute('r', '2.4');
+    c.setAttribute('fill', color);
+    c.setAttribute('class', 'web-node');
+    c.style.animationDelay = delayMs + 'ms';
+    svg.appendChild(c);
+  }
+
+  function build(){
+    const H = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, window.innerHeight);
+    wrap.style.height = H + 'px';
+    svg.setAttribute('viewBox', '0 0 ' + VBW + ' ' + H);
+    svg.innerHTML = '';
+
+    // main silk threads
+    mainPaths = configs.map(cfg => {
+      const el = document.createElementNS(svgNS, 'path');
+      el.setAttribute('class', 'thread ' + cfg.cls);
+      el.setAttribute('d', buildPathD(cfg, H));
+      svg.appendChild(el);
+      const len = el.getTotalLength();
+      el.style.strokeDasharray = String(len);
+      el.style.strokeDashoffset = String(reduced0 ? 0 : len);
+      return { el, len, cfg };
+    });
+
+    const accentByThread = ['var(--cyan)', 'var(--amber)', 'var(--purple)'];
+
+    // cross strands connecting the main threads, like spider-web spokes
+    const spokeCount = Math.max(8, Math.round(H / 260));
+    for (let i = 0; i < spokeCount; i++){
+      const t = i / spokeCount;
+      const yA = 60 + t * (H - 120);
+      const yB = yA + 90 + (i % 3) * 40;
+      const from = i % 3;
+      const to = (from + 1 + (i % 2)) % 3;
+      const cfgA = configs[from], cfgB = configs[to];
+      const xA = pointOnThread(cfgA, yA, H);
+      const xB = pointOnThread(cfgB, Math.min(yB, H), H);
+      const midX = (xA + xB) / 2 + (i % 2 === 0 ? 14 : -14);
+      const midY = (yA + Math.min(yB, H)) / 2;
+      const d = 'M ' + xA.toFixed(1) + ' ' + yA.toFixed(1)
+        + ' Q ' + midX.toFixed(1) + ' ' + midY.toFixed(1) + ' '
+        + xB.toFixed(1) + ' ' + Math.min(yB, H).toFixed(1);
+      const strand = document.createElementNS(svgNS, 'path');
+      strand.setAttribute('class', 'web-strand');
+      strand.setAttribute('d', d);
+      strand.style.animationDelay = (i * 90) + 'ms, ' + (i * 140) + 'ms';
+      svg.appendChild(strand);
+      addNode(xA, yA, accentByThread[from], i * 90);
+      addNode(xB, Math.min(yB, H), accentByThread[to], i * 90 + 200);
+    }
+
+    // corner anchor strands, like a web pinned to the page edges
+    const anchorTargetY = H * 0.22;
+    const t2x = pointOnThread(configs[1], anchorTargetY, H);
+    [[0, 0], [VBW, 0]].forEach(([cx, cy], idx) => {
+      const midX = (cx + t2x) / 2;
+      const midY = anchorTargetY * 0.45;
+      const d = 'M ' + cx + ' ' + cy + ' Q ' + midX.toFixed(1) + ' ' + midY.toFixed(1) + ' ' + t2x.toFixed(1) + ' ' + anchorTargetY.toFixed(1);
+      const strand = document.createElementNS(svgNS, 'path');
+      strand.setAttribute('class', 'web-strand');
+      strand.setAttribute('d', d);
+      strand.style.animationDelay = (idx * 200) + 'ms, ' + (idx * 300) + 'ms';
+      svg.appendChild(strand);
+    });
+    addNode(t2x, anchorTargetY, accentByThread[1], 300);
+
+    onScroll();
+  }
+
+  let ticking = false;
+  function onScroll(){
+    if (reduced0) return;
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      const progress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+      mainPaths.forEach(p => {
+        const eased = Math.min(progress * p.cfg.speed, 1);
+        p.el.style.strokeDashoffset = String(p.len * (1 - eased));
+      });
+      ticking = false;
+    });
+  }
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(build, 200);
+  });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', build);
+  setTimeout(build, 500);
+  setTimeout(build, 2000);
+  build();
+})();
+
+/* ---------------- hero terminal typewriter ---------------- */
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const typeLines = [
+  { p: '$', t: 'whoami', out: false },
+  { p: '>', t: 'Ujjwal — Full-Stack Mobile Engineer', out: true, cls: 'hl' },
+  { p: '$', t: 'cat focus.txt', out: false },
+  { p: '>', t: 'React Native · Kotlin · Node.js · Systems that ship', out: true, cls: 'hl2' },
+  { p: '$', t: './run portfolio.sh', out: false },
+];
+const body = document.getElementById('typebody');
+
+function typeAll(){
+  let li = 0;
+  function nextLine(){
+    if (li >= typeLines.length) return;
+    const item = typeLines[li];
+    const row = document.createElement('div');
+    row.className = 'row';
+    const promptSpan = document.createElement('span');
+    promptSpan.className = 'prompt';
+    promptSpan.textContent = item.p + ' ';
+    const textSpan = document.createElement('span');
+    textSpan.className = item.out ? ('out ' + (item.cls||'')) : 'out';
+    const cursor = document.createElement('span');
+    cursor.className = 'typecursor';
+    row.appendChild(promptSpan);
+    row.appendChild(textSpan);
+    row.appendChild(cursor);
+    body.appendChild(row);
+
+    if (reduced){
+      textSpan.textContent = item.t;
+      cursor.remove();
+      li++;
+      nextLine();
+      return;
+    }
+    let ci = 0;
+    const speed = 26;
+    const iv = setInterval(() => {
+      textSpan.textContent = item.t.slice(0, ci+1);
+      ci++;
+      if (ci >= item.t.length){
+        clearInterval(iv);
+        cursor.remove();
+        li++;
+        setTimeout(nextLine, 260);
+      }
+    }, speed);
+  }
+  nextLine();
+}
+setTimeout(typeAll, reduced ? 0 : 3000);
+
+/* ---------------- scroll reveal ---------------- */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting){
+      e.target.classList.add('in-view');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15 });
+revealEls.forEach(el => io.observe(el));
+
+/* ---------------- project run simulation ---------------- */
+const PROJECTS = {
+  attendance: {
+    path: '~/whiteforce/attendance-app',
+    meta: ['Kotlin', 'React Native', 'ML Kit', '800+ downloads', 'Play Store'],
+    lines: [
+      { type: 'cmd', text: 'npx react-native run-android' },
+      { type: 'log', text: 'Building Kotlin native modules...' },
+      { type: 'log', text: 'Linking offline face-matching engine...' },
+      { type: 'check', feat: 'Offline Face Matching', text: 'ML-based check-in verification, no internet required' },
+      { type: 'check', feat: 'Background Location Tracking', text: 'Kotlin foreground service, survives OS restarts' },
+      { type: 'check', feat: 'In-app Language Translator', text: 'Native Kotlin module, on-device translation' },
+      { type: 'check', feat: 'Multi Punch-in (Shift-wise)', text: 'Multiple check-ins per configured shift' },
+      { type: 'check', feat: 'Attendance Summary', text: 'Downloadable, date-range filtered' },
+      { type: 'check', feat: 'Payslip Download', text: 'Generated per pay cycle' },
+      { type: 'check', feat: 'Role-based UI', text: 'Separate views for Employee and Manager' },
+      { type: 'status', text: '✓ LIVE on Google Play · 800+ downloads' },
+    ],
+  },
+  jobs: {
+    path: '~/whiteforce/jobs-app',
+    meta: ['React Native', 'Node.js', 'Razorpay', '800+ downloads', 'Play Store'],
+    lines: [
+      { type: 'cmd', text: 'npx react-native run-android' },
+      { type: 'log', text: 'Connecting to Wira AI service...' },
+      { type: 'check', feat: 'Wira AI Assistant', text: 'Finds jobs and updates your profile conversationally' },
+      { type: 'check', feat: 'International Jobs', text: 'Cross-border listings alongside local roles' },
+      { type: 'check', feat: 'Resume Builder', text: 'Canva-style, drag & customize templates' },
+      { type: 'check', feat: 'Profile Management', text: 'Single hub for candidate data' },
+      { type: 'check', feat: 'Razorpay Premium Unlock', text: 'Pay-to-unlock premium job features' },
+      { type: 'check', feat: 'Scratch & Win Rewards', text: 'Gamified reward reveal on key actions' },
+      { type: 'status', text: '✓ LIVE on Google Play · 800+ downloads' },
+    ],
+  },
+  astro: {
+    path: '~/astrobuddy/socket-server',
+    meta: ['WebSocket', 'Node.js', 'React Native', 'Play Console'],
+    lines: [
+      { type: 'cmd', text: 'node socket-server.js' },
+      { type: 'log', text: 'WebSocket server listening on :8080...' },
+      { type: 'check', feat: 'Real-time Chat', text: 'Instant messaging over WebSocket' },
+      { type: 'check', feat: 'Real-time Voice Call', text: 'Low-latency call signaling' },
+      { type: 'check', feat: 'Live Astrologer Status', text: 'Online / busy / offline pushed in real time' },
+      { type: 'log', text: 'Uploading build to Play Console...' },
+      { type: 'status', text: '✓ Published successfully on Google Play' },
+    ],
+  },
+  resume: {
+    path: '~/happiestresume/web',
+    meta: ['React', 'Node.js', 'ATS Parsing', 'Payments'],
+    lines: [
+      { type: 'cmd', text: 'npm run build && node parser.js' },
+      { type: 'log', text: 'Parsing resume against ATS rules...' },
+      { type: 'check', feat: 'ATS-friendly Builder', text: 'Formats that pass applicant tracking systems' },
+      { type: 'check', feat: 'Premium Templates', text: 'Curated, recruiter-tested layouts' },
+      { type: 'check', feat: 'Region-aware Job Matching', text: 'Canada & India listings, tailored by profile' },
+      { type: 'check', feat: 'Payment Integration', text: 'Unlock premium templates & features' },
+      { type: 'check', feat: 'Email Sync', text: 'Pulls and syncs resumes straight from your inbox' },
+      { type: 'check', feat: 'Resume Parsing Engine', text: 'Node.js service extracts structured data' },
+      { type: 'status', text: '✓ LIVE at happiestresume.com' },
+    ],
+  },
+};
+
+let runToken = 0;
+function runProject(key){
+  const myToken = ++runToken;
+  const data = PROJECTS[key];
+  const pathEl = document.getElementById('runPath');
+  const body = document.getElementById('runBody');
+  const meta = document.getElementById('runMeta');
+  pathEl.textContent = data.path;
+  body.innerHTML = '';
+  meta.innerHTML = '';
+
+  let i = 0;
+  function next(){
+    if (myToken !== runToken) return;
+    if (i >= data.lines.length){
+      data.meta.forEach((m, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'mchip';
+        chip.style.animationDelay = (idx * 60) + 'ms';
+        chip.textContent = m;
+        meta.appendChild(chip);
+      });
+      return;
+    }
+    const item = data.lines[i];
+    const row = document.createElement('div');
+    row.className = 'run-line ' + item.type;
+
+    if (item.type === 'cmd'){
+      row.style.opacity = 1; row.style.animation = 'none';
+      const prompt = document.createElement('span');
+      prompt.className = 'prompt'; prompt.textContent = '$';
+      const txt = document.createElement('span');
+      row.appendChild(prompt); row.appendChild(document.createTextNode(' ')); row.appendChild(txt);
+      body.appendChild(row);
+      if (reduced){ txt.textContent = item.text; i++; setTimeout(next, 80); return; }
+      let ci = 0;
+      const iv = setInterval(() => {
+        txt.textContent = item.text.slice(0, ci + 1);
+        ci++;
+        if (ci >= item.text.length){ clearInterval(iv); i++; setTimeout(next, 260); }
+      }, 22);
+      return;
+    }
+
+    if (item.type === 'check'){
+      const check = document.createElement('span');
+      check.className = 'prompt'; check.textContent = '✓';
+      const name = document.createElement('span');
+      name.className = 'featname'; name.textContent = ' ' + item.feat + ' ';
+      row.appendChild(check); row.appendChild(name);
+      row.appendChild(document.createTextNode('— ' + item.text));
+    } else if (item.type === 'status'){
+      row.textContent = item.text;
+    } else {
+      row.textContent = '> ' + item.text;
+    }
+    body.appendChild(row);
+    i++;
+    setTimeout(next, item.type === 'log' ? 260 : (reduced ? 20 : 200));
+  }
+  next();
+}
+
+document.querySelectorAll('.ptab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    runProject(btn.dataset.project);
+  });
+});
+
+const workObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting){
+      runProject('attendance');
+      workObserver.disconnect();
+    }
+  });
+}, { threshold: 0.3 });
+const tabsEl = document.getElementById('projectTabs');
+if (tabsEl) workObserver.observe(tabsEl);
+
+/* ---------------- 3D layered stack (three.js) ---------------- */
+(function initStack(){
+  const canvas = document.getElementById('stack-canvas');
+  const container = canvas.parentElement;
+  let w = container.clientWidth, h = container.clientHeight;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+  camera.position.set(0, 1.2, 8);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setSize(w, h);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const layerColors = [0x5eead4, 0xf4b860, 0x8fe3b0, 0xb9a2fb];
+  const layerY = [1.5, 0.5, -0.5, -1.5];
+  const planes = [];
+
+  layerY.forEach((y, i) => {
+    const geo = new THREE.PlaneGeometry(3.2, 1.7, 1, 1);
+    const mat = new THREE.MeshBasicMaterial({
+      color: layerColors[i],
+      transparent: true,
+      opacity: 0.09,
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(0, y, (i % 2 === 0 ? 0.15 : -0.15));
+    mesh.rotation.x = -Math.PI / 2.6;
+    group.add(mesh);
+
+    const edges = new THREE.EdgesGeometry(geo);
+    const lineMat = new THREE.LineBasicMaterial({ color: layerColors[i], transparent: true, opacity: 0.55 });
+    const line = new THREE.LineSegments(edges, lineMat);
+    line.position.copy(mesh.position);
+    line.rotation.copy(mesh.rotation);
+    group.add(line);
+
+    planes.push(mesh);
+  });
+
+  // connecting vertical beams + node points
+  const nodeGeo = new THREE.BufferGeometry();
+  const nodeCount = 46;
+  const positions = new Float32Array(nodeCount * 3);
+  for (let i = 0; i < nodeCount; i++){
+    const layerIdx = Math.floor(Math.random() * layerY.length);
+    const baseY = layerY[layerIdx];
+    positions[i*3+0] = (Math.random() - 0.5) * 3.0;
+    positions[i*3+1] = baseY + (Math.random() - 0.5) * 0.05;
+    positions[i*3+2] = (Math.random() - 0.5) * 1.4 + (layerIdx % 2 === 0 ? 0.15 : -0.15);
+  }
+  nodeGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const nodeMat = new THREE.PointsMaterial({ color: 0xdbe4e3, size: 0.035, transparent: true, opacity: 0.7 });
+  const points = new THREE.Points(nodeGeo, nodeMat);
+  group.add(points);
+
+  // vertical connector lines between layers
+  const connGeo = new THREE.BufferGeometry();
+  const connCount = 14;
+  const connPos = new Float32Array(connCount * 2 * 3);
+  for (let i = 0; i < connCount; i++){
+    const x = (Math.random() - 0.5) * 2.8;
+    const z = (Math.random() - 0.5) * 1.0;
+    connPos[i*6+0] = x; connPos[i*6+1] = 1.5; connPos[i*6+2] = z;
+    connPos[i*6+3] = x; connPos[i*6+4] = -1.5; connPos[i*6+5] = z;
+  }
+  connGeo.setAttribute('position', new THREE.BufferAttribute(connPos, 3));
+  const connMat = new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.08 });
+  const connLines = new THREE.LineSegments(connGeo, connMat);
+  group.add(connLines);
+
+  group.rotation.x = 0.15;
+  group.rotation.y = -0.35;
+
+  let targetX = 0, targetY = -0.35;
+  let mouseActive = false;
+
+  container.addEventListener('mousemove', (e) => {
+    const rect = container.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    targetY = -0.35 + nx * 0.5;
+    targetX = 0.15 + ny * 0.25;
+    mouseActive = true;
+  });
+  container.addEventListener('mouseleave', () => { mouseActive = false; });
+
+  function onResize(){
+    w = container.clientWidth; h = container.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  window.addEventListener('resize', onResize);
+
+  let t = 0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t += 0.005;
+    if (!reduced){
+      group.rotation.y += (targetY - group.rotation.y) * 0.04;
+      group.rotation.x += (targetX - group.rotation.x) * 0.04;
+      if (!mouseActive){
+        group.rotation.y += Math.sin(t * 0.4) * 0.0006;
+      }
+      points.rotation.y = group.rotation.y;
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
